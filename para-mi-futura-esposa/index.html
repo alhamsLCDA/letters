@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para mi futura esposa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{
+  --night:#0b1626; --night2:#1d3a5e; --ice:#cfe0f0;
+  --back:#8ea6bf; --pocket:#dde7f0; --flap:#eaf1f8; --edge:#9fb3c8;
+  --gold:#b98a38; --gold-hi:#f0cf84; --deep:#2b4468;
+  --paper:#f7f4ec; --ink:#1f2a3d;
+  --serif:"Lora",Georgia,"Times New Roman",serif;
+  --script:"Great Vibes","Snell Roundhand","Brush Script MT",cursive;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;height:100%;overflow:hidden;color:var(--ice);font-family:var(--serif);
+  background:radial-gradient(120% 90% at 50% 15%,var(--night2) 0%,var(--night) 68%) var(--night);
+  display:flex;align-items:center;justify-content:center;
+}
+#sky,#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.petal{position:absolute;top:-20px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{
+  0%{transform:translate3d(0,-20px,0)}
+  50%{transform:translate3d(calc(var(--dx,40px)*-.5),55vh,0)}
+  100%{transform:translate3d(var(--dx,40px),110vh,0)}
+}
+
+.stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2.2rem;padding:1.5rem;width:100%}
+.to{font-family:var(--script);font-size:clamp(2.4rem,10vw,3.8rem);margin:0;text-align:center;line-height:1.1;
+  color:#eaf2fb;text-shadow:0 0 22px rgba(160,200,240,.55);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 36px rgba(190,220,250,.95)}}
+
+.envelope{
+  position:relative;width:min(88vw,430px);aspect-ratio:3/2;perspective:1200px;
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.55));animation:float 5s ease-in-out infinite;
+}
+.envelope.open{animation:none}
+@keyframes float{50%{transform:translateY(-8px)}}
+.env-back,.env-front,.flap{position:absolute;inset:0}
+.env-back{background:var(--back);border-radius:5px}
+.env-front{background:linear-gradient(160deg,#eef3f8,var(--pocket));border-radius:5px;z-index:3;
+  clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.flap{z-index:4;background:linear-gradient(#f4f8fc,var(--flap));clip-path:polygon(0 0,100% 0,50% 58%);
+  transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.2,1),z-index 0s .4s}
+.envelope.open .flap{transform:rotateX(180deg);z-index:1}
+.peek{position:absolute;left:8%;right:8%;top:8%;bottom:6%;background:var(--paper);z-index:2;border-radius:2px;
+  transition:transform .9s cubic-bezier(.3,.8,.3,1) .5s}
+.envelope.open .peek{transform:translateY(-38%)}
+
+.seal{
+  position:absolute;z-index:5;left:50%;top:54%;width:92px;height:92px;margin:-46px 0 0 -46px;padding:0;
+  border:0;background:none;cursor:pointer;
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.5));
+  animation:beat 2.2s ease-in-out infinite;transition:opacity .3s
+}
+.seal svg{width:100%;height:100%;display:block}
+.seal:hover{filter:drop-shadow(0 5px 6px rgba(0,0,0,.5)) brightness(1.08)}
+.seal:focus-visible,.close:focus-visible{outline:3px solid var(--ice);outline-offset:4px;border-radius:50%}
+.envelope.open .seal{opacity:0;pointer-events:none;animation:none}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}}
+.hint{margin:0;font-size:1.1rem;font-style:italic;color:#b9cde0;text-align:center}
+
+.letter-wrap{
+  position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  padding:max(1rem,env(safe-area-inset-top,0px)) 1rem max(1rem,env(safe-area-inset-bottom,0px));
+  background:rgba(7,14,26,.8);opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+.letter-wrap.show{opacity:1;visibility:visible;transition:opacity .6s ease}
+.letter{
+  width:min(100%,620px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+  background:
+    repeating-linear-gradient(transparent 0 37px,rgba(43,68,104,.07) 37px 38px),var(--paper);
+  color:var(--ink);border-radius:4px;border-top:6px solid var(--gold);
+  padding:clamp(1.6rem,6vw,3rem) clamp(1.4rem,6vw,3rem) 2rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  transform:translateY(70px) scale(.92);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.letter-wrap.show .letter{transform:none}
+.date{text-align:right;margin:0 0 1rem;font-style:italic;font-size:clamp(.95rem,3.2vw,1.05rem);color:var(--gold)}
+.letter h1{font-family:var(--script);font-weight:400;font-size:clamp(2.4rem,9vw,3.4rem);margin:0 0 1.4rem;color:var(--deep);line-height:1.1}
+.letter p{font-size:clamp(1.02rem,3.4vw,1.15rem);line-height:1.85;margin:0 0 1.1em;max-width:62ch;
+  opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
+.letter p.in{opacity:1;transform:none}
+.letter p.firma{font-family:var(--script);font-size:clamp(2rem,8vw,2.7rem);color:var(--deep);margin:-.4em 0 .4rem}
+.orn{display:block;text-align:center;color:var(--gold);font-size:1.3rem;letter-spacing:.6em;margin:.6rem 0 0}
+.close{display:block;margin:1.4rem auto 0;padding:.6rem 1.5rem;border:1px solid var(--gold);border-radius:999px;
+  background:transparent;color:var(--deep);font:inherit;font-size:1rem;cursor:pointer}
+.close:hover{background:rgba(185,138,56,.12)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+  .letter p{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="petals" aria-hidden="true"></div>
+
+<main class="stage">
+  <p class="to">Para mi futura esposa</p>
+  <div class="envelope" id="envelope">
+    <div class="env-back"></div>
+    <div class="peek"></div>
+    <div class="env-front"></div>
+    <div class="flap"></div>
+    <button class="seal" id="seal" type="button" aria-label="Abrir la carta">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="wx" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0cf84"/><stop offset=".55" stop-color="#b98a38"/><stop offset="1" stop-color="#6f4d14"/></radialGradient>
+          <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10"/></filter>
+        </defs>
+        <g filter="url(#rough)"><circle cx="50" cy="50" r="39" fill="url(#wx)"/></g>
+        <circle cx="50" cy="50" r="29" fill="none" stroke="#6f4d14" stroke-opacity=".55" stroke-width="2"/>
+        <circle cx="50" cy="50" r="29" fill="none" stroke="#f6dc9c" stroke-opacity=".55" stroke-width="1" transform="translate(.9 .9)"/>
+        <text x="51" y="63" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-size="32" font-weight="700" fill="#f6dc9c" fill-opacity=".7">AH</text>
+        <text x="50" y="62" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-size="32" font-weight="700" fill="#7a5316">AH</text>
+      </svg>
+    </button>
+  </div>
+  <p class="hint" id="hint">Presiona el sello para abrir la carta</p>
+</main>
+
+<div class="letter-wrap" id="wrap" role="dialog" aria-modal="true" aria-label="Carta" aria-hidden="true">
+  <article class="letter" id="letter" tabindex="-1">
+    <h1>Para mi futura esposa</h1>
+
+    <p>Hola, mi amor, quiero escribirte esta tarde porque tú me inspiras a dedicarte palabras y versos. Cada día que pasa me enamoras de tal manera que a veces pienso que no hay más en la vida. No hablo espiritualmente, mi amor, porque mi Dios es mi rey y mi todo. Pero después de él ya no hay nada más que tú, novia mía y mi amada futura esposa.</p>
+
+    <p>Quiero decirte que hasta este momento, durante estos 5 meses, he sido muy feliz; tú simplemente me haces muy feliz. Cada día me enamoro más de ti, mi amor, cada día estoy mucho más seguro de este amor, tú, mi amor bonito.</p>
+
+    <p>Has llegado a mi vida para traer alegría y felicidad y quiero que sepas que eres muy amada, mi corazón. Qué hermosa eres, amor mío, de verdad qué hermosa eres; tus ojos son tan bellos y lindos, tu cabello tan bello y largo es lo que siempre quise de una mujer, de mi mujer, y tú, mi novia, eres perfecta.</p>
+
+    <p>Si la hermosura tuviera una descripción, esa descripción sería una fotografía tuya. Si la belleza tuviera escultura, tendría tu cuerpo.</p>
+
+    <p>Soy afortunado de tener una novia con una sonrisa que cautiva, que enamora; sal a la calle, amor, sal y mira el atardecer, porque así es como yo te veo.</p>
+
+    <p>Mira las estrellas del cielo, amor, mira que ninguna de ellas resplandece como tú lo haces en mi vida, y ni siquiera el cielo es tan inmenso como mi amor por ti.</p>
+
+    <p>Recordar lo que hemos vivido me hace sentir alegría, mi amor, y más me emociona imaginar nuestro futuro juntos.</p>
+
+    <p>En un año, mi amor, estaré tan feliz de por fin poder abrazarte y tomarte de la mano, sentir tu suavidad, consentirte y tan solo amarte para toda una vida.</p>
+
+    <p>No olvides qué importante y especial eres para mí, y que eres muy querida y amada.</p>
+
+    <p>Me despido de esta carta, mi amor, para dejar palabras para otra ocasión, porque ni toda la tinta, ni todas las hojas, ni todas las letras alcanzarían para expresarte cuánto te amo.</p>
+
+    <p>Te amo, mi amor.</p>
+
+    <p>De tu futuro esposo</p>
+
+    <p class="firma">Angel Huerta</p>
+
+    <span class="orn" aria-hidden="true">&#10052; &#10022; &#10052;</span>
+    <button class="close" id="close" type="button">Cerrar la carta</button>
+  </article>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var env=$('envelope'),seal=$('seal'),wrap=$('wrap'),letter=$('letter'),hint=$('hint'),closeBtn=$('close');
+  var HINT='Presiona el sello para abrir la carta',opened=false,io=null;
+
+  // estrellas y nieve
+  var sky=$('sky'),pet=$('petals'),i,s,p;
+  for(i=0;i<70;i++){s=document.createElement('i');s.className='star';
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3)+'s';s.style.animationDuration=(2+Math.random()*3)+'s';sky.appendChild(s)}
+  for(i=0;i<45;i++){p=document.createElement('i');p.className='petal';
+    var z=2+Math.random()*4;p.style.width=p.style.height=z+'px';p.style.opacity=.4+Math.random()*.5;
+    p.style.left=Math.random()*100+'%';p.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    p.style.animationDuration=(8+Math.random()*10)+'s';p.style.animationDelay=(-Math.random()*16)+'s';pet.appendChild(p)}
+
+  // aparición suave de cada párrafo al leer
+  var paras=letter.querySelectorAll('p');
+  function setupReveal(){
+    if(io)io.disconnect();
+    paras.forEach(function(x){if(!x.classList.contains('date'))x.classList.remove('in')});
+    if(!('IntersectionObserver' in window)){paras.forEach(function(x){x.classList.add('in')});return}
+    io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{root:letter,threshold:.15});
+    paras.forEach(function(x){io.observe(x)});
+  }
+
+  function showLetter(){
+    setupReveal();
+    wrap.classList.add('show');wrap.setAttribute('aria-hidden','false');
+    letter.scrollTop=0;letter.focus({preventScroll:true});
+  }
+  function hideLetter(){
+    wrap.classList.remove('show');wrap.setAttribute('aria-hidden','true');
+    setTimeout(function(){env.classList.remove('open');opened=false;hint.textContent=HINT;seal.focus({preventScroll:true})},500);
+  }
+  function open(){
+    if(opened)return;opened=true;env.classList.add('open');hint.textContent='';
+    setTimeout(showLetter,1500);
+  }
+  seal.addEventListener('click',open);
+  closeBtn.addEventListener('click',hideLetter);
+  wrap.addEventListener('click',function(e){if(e.target===wrap)hideLetter()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&wrap.classList.contains('show'))hideLetter()});
+})();
+</script>
+</body>
+</html>
